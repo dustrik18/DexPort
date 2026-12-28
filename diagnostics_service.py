@@ -467,7 +467,7 @@ _ALLOWED_DOCS: Dict[str, Tuple[str, str, bool]] = {
     "privacy": ("PRIVACY_POLICY_DRAFT.md", "Privacy Policy", LEGAL_DOCS_DRAFT),
     "terms": ("TERMS_AND_EULA_DRAFT.md", "Terms of Service & EULA", LEGAL_DOCS_DRAFT),
     "licenses": ("THIRD_PARTY_LICENSES.md", "Third-Party Software Licenses", False),
-    "release_notes": ("RELEASE_NOTES_RC.md", "Release Notes (v1.0.0)", False),
+    "release_notes": ("RELEASE_NOTES_RC.md", "Release Notes (v1.0.1)", False),
     "known_issues": ("KNOWN_ISSUES_PUBLIC.md", "Known Issues", False),
 }
 
