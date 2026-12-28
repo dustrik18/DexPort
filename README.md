@@ -21,7 +21,7 @@ A Windows x64 desktop YouTube upload and workflow manager built with Python, Fla
 
 DexPort lets you prepare, schedule, and manage YouTube Shorts uploads, media workspaces, and diagnostics from one native Windows desktop window. Each Windows user keeps isolated local data and DPAPI-protected OAuth credentials under `%LOCALAPPDATA%\DexPort\`.
 
-**Current release:** `v1.0.2` — *Apple Pie* (Patch 2) *(currently staged as a draft GitHub Release)*
+**Current release:** `v1.0.2` — *Apple Pie* (Patch 2)
 
 ## Features
 
@@ -35,9 +35,9 @@ DexPort lets you prepare, schedule, and manage YouTube Shorts uploads, media wor
 
 ## Installation
 
-> **Note:** `v1.0.2` is currently staged as a **draft** release on GitHub (`dustrik18/DexPort`). Once published, download from the [Releases](https://github.com/dustrik18/DexPort/releases) page.
+> Download the latest installer from the [`v1.0.2` release page](https://github.com/dustrik18/DexPort/releases/tag/v1.0.2) on GitHub (`dustrik18/DexPort`).
 
-1. Download `DexPort-Setup-v1.0.2-x64.exe` (`147,737,474` bytes).
+1. Download `DexPort-Setup-v1.0.2-x64.exe` (`146,485,401` bytes).
 2. *(Recommended)* Verify the SHA-256 checksum before running (see below).
 3. Run the installer and follow the prompts.
 4. Launch **DexPort** (requires Windows 10/11 64-bit and Microsoft Edge WebView2 Runtime).
@@ -51,7 +51,7 @@ Get-FileHash .\DexPort-Setup-v1.0.2-x64.exe -Algorithm SHA256
 Expected SHA-256 hash:
 
 ```text
-EE3AD03B95E78688D743111B979F0ACA53EF9EE5ECFE22691CE6ACD17AFF8912
+9C68E701B76EC87F6CD6469209ACDAE88B42106E50555372B2B5F48407908BEF
 ```
 
 ## Developer Setup
