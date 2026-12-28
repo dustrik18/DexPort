@@ -31,7 +31,6 @@ datas = [
     (os.path.join(PROJ_DIR, 'templates'), 'templates'),
     (os.path.join(PROJ_DIR, 'icons'), 'icons'),
     (os.path.join(PROJ_DIR, 'static'), 'static'),
-    (os.path.join(PROJ_DIR, 'App_Icon.png'), '.'),
 ] + [
     (os.path.join(_LEGAL_DIR, _doc), os.path.join('docs', 'legal'))
     for _doc in _PUBLIC_LEGAL_DOCS

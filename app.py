@@ -325,7 +325,6 @@ def serve_app_icon():
         PROJECT_DIR / "static" / "branding" / "vector_compare" / "svg-icon-256.png",
         RESOURCE_DIR / "icons" / "app_icon.png",
         PROJECT_DIR / "icons" / "app_icon.png",
-        PROJECT_DIR / "App_Icon.png",
     ]
     for c in candidates:
         if c.is_file():
