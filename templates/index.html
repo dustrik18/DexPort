@@ -23694,7 +23694,7 @@
     <div class="dxp-legal-foot">
       <div class="dxp-legal-status">
         <span class="dxp-legal-badge" id="dxp-legal-badge">Bundled local document</span>
-        <span id="dxp-legal-meta">DexPort v0.12.8-rc11-r22</span>
+        <span id="dxp-legal-meta">DexPort v1.0.0</span>
       </div>
     </div>
   </dialog>
@@ -24322,7 +24322,7 @@
           legalBadge.textContent = o.isDraft ? 'Pending legal review' : (o.badge || 'Bundled local document');
           legalBadge.classList.toggle('neutral', !o.isDraft);
         }
-        if (legalMeta) legalMeta.textContent = o.meta || `DexPort v${window.__dxpBuildVersion || '0.12.8-rc11-r22'}`;
+        if (legalMeta) legalMeta.textContent = o.meta || `DexPort v${window.__dxpBuildVersion || '1.0.0'}`;
         const rendered = _renderLegalMarkdown(content);
         const mainGrid = legalModal.querySelector('.dxp-legal-main');
         if (legalContent) {
@@ -24374,7 +24374,7 @@
           if (!activeVer) {
             try { const h = await apiCall('/api/health?detail=1'); if (h && h.build_version) { activeVer = h.build_version; window.__dxpBuildVersion = activeVer; } } catch (_) {}
           }
-          const verLabel = `DexPort v${activeVer || '0.12.8-rc11-r22'}`;
+          const verLabel = `DexPort v${activeVer || '1.0.0'}`;
           openLegalDoc(d.title || docKey, d.content || 'Document empty.', {
             category: catMap[docKey] || 'Legal & Privacy',
             isDraft: Boolean(d.is_draft),
@@ -24386,7 +24386,7 @@
             category: 'Legal & Privacy',
             isDraft: false,
             badge: fallbackSub || 'Unavailable',
-            meta: `DexPort v${window.__dxpBuildVersion || '0.12.8-rc11-r22'}`,
+            meta: `DexPort v${window.__dxpBuildVersion || '1.0.0'}`,
           });
         }
       }

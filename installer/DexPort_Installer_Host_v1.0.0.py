@@ -1,4 +1,4 @@
-"""DexPort V1 — Frameless Branded Installer Host (rc11-r22).
+"""DexPort V1 — Frameless Branded Installer Host (v1.0.0).
 
 Uses PySide6 + Microsoft Edge WebView2 (`Qt.FramelessWindowHint`) so there is NO native
 title bar and NO seam above the animated wave canvas. Falls back cleanly to Edge `--app=`
@@ -22,9 +22,9 @@ import webbrowser
 from pathlib import Path
 from typing import Any
 
-BUILD_VERSION = "0.12.8-rc11-r22"
-EXPECTED_PAYLOAD_SHA256 = "1D3964CF7561724EF0D8E010A17255AF2E66C4AB7B2B8C1D111796A411FAB4CA"
-PAYLOAD_FILENAME = "DexPort_Setup_v0.12.8-rc11-r22_win_x64.exe"
+BUILD_VERSION = "1.0.0"
+EXPECTED_PAYLOAD_SHA256 = "E3E2D5D11546EAF90EA340AECA3E8C6AFE13E35DA49E2D0FBD79615B6B8209BF"
+PAYLOAD_FILENAME = "DexPort_Setup_v1.0.0_payload_win_x64.exe"
 ALLOWED_EXTERNAL_URLS = frozenset({
     "https://aistudio.google.com/apikey",
 })
@@ -59,7 +59,7 @@ def find_frontend_dir() -> Path:
 def find_payload() -> Path | None:
     for p in (
         resource_base() / "payload" / PAYLOAD_FILENAME,
-        Path(__file__).resolve().parent.parent / "dist_installer_rc11_r22" / PAYLOAD_FILENAME,
+        Path(__file__).resolve().parent.parent / "dist_installer_v1.0.0" / PAYLOAD_FILENAME,
     ):
         if p.exists():
             return p

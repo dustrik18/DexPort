@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller spec for DexPort-Setup-0.12.8-rc11-r22-x64.exe (bundles QtWebView WebView2 plugin)."""
+"""PyInstaller spec for DexPort-Setup-v1.0.0-x64.exe (bundles QtWebView WebView2 plugin)."""
 import os
 from pathlib import Path
 import PySide6
@@ -21,12 +21,12 @@ _EXCLUDED_QT_BINARIES = {
 }
 
 a = Analysis(
-    [os.path.join(PROJ_DIR, 'installer', 'DexPort_Installer_Host_RC11_R22.py')],
+    [os.path.join(PROJ_DIR, 'installer', 'DexPort_Installer_Host_v1.0.0.py')],
     pathex=[PROJ_DIR, os.path.join(PROJ_DIR, 'installer')],
     binaries=binaries,
     datas=[
         (os.path.join(PROJ_DIR, 'installer', 'frontend_refined'), 'frontend_refined'),
-        (os.path.join(PROJ_DIR, 'dist_installer_rc11_r22', 'DexPort_Setup_v0.12.8-rc11-r22_win_x64.exe'), 'payload'),
+        (os.path.join(PROJ_DIR, 'dist_installer_v1.0.0', 'DexPort_Setup_v1.0.0_payload_win_x64.exe'), 'payload'),
     ],
     hiddenimports=[
         'PySide6.QtCore',
@@ -55,7 +55,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='DexPort-Setup-0.12.8-rc11-r22-x64',
+    name='DexPort-Setup-v1.0.0-x64',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

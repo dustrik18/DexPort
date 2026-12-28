@@ -51,7 +51,7 @@ const icoYT = `<svg width="20" height="20" viewBox="0 0 24 24" fill="#ff3440"><r
 
 /* --- Live 54-strand SVG wave animation (requestAnimationFrame) --- */
 const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let appVersion = '0.12.8-rc11-r22';
+let appVersion = '1.0.0';
 let wavePaused = reducedMotion;
 let wavePhase = 0;
 let rafId = null;

@@ -1,4 +1,4 @@
-"""DexPort V1 — Frameless Branded Uninstaller Host (rc11-r22).
+"""DexPort V1 — Frameless Branded Uninstaller Host (v1.0.0).
 
 Uses PySide6 + Microsoft Edge WebView2 (`Qt.FramelessWindowHint`) with animated 54-strand
 wave canvas, floating Minimize/Close controls, top drag region, safe self-copy to %TEMP%,
@@ -21,7 +21,7 @@ import webbrowser
 from pathlib import Path
 from typing import Any
 
-BUILD_VERSION = "0.12.8-rc11-r22"
+BUILD_VERSION = "1.0.0"
 EDGE_CANDIDATES = (
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
     r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",

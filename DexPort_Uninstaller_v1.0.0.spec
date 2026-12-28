@@ -21,7 +21,7 @@ _EXCLUDED_QT_BINARIES = {
 }
 
 a = Analysis(
-    [os.path.join(PROJ_DIR, 'installer', 'DexPort_Uninstaller_Host_RC11_R22.py')],
+    [os.path.join(PROJ_DIR, 'installer', 'DexPort_Uninstaller_Host_v1.0.0.py')],
     pathex=[PROJ_DIR, os.path.join(PROJ_DIR, 'installer')],
     binaries=binaries,
     datas=[

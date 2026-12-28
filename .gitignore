@@ -1,4 +1,5 @@
 # Secrets & user data
+_local_prod_data/
 .env
 .env.*
 !.env.example

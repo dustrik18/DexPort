@@ -1,20 +1,21 @@
-; Inno Setup 6+ Script for DexPort Windows x64 Desktop Application (rc11-r22)
+; Inno Setup 6+ Script for DexPort Windows x64 Desktop Application (v1.0.0)
 ; Bundles branded DexPort-Uninstall.exe and overrides UninstallString in ssPostInstall
 ; so Inno Setup cannot overwrite it back to unins000.exe.
 
 #define MyAppName "DexPort"
-#define MyAppVersion "0.12.8"
+#define MyAppVersion "1.0.0"
 #define MyAppPublisher "Dustrik"
 #define MyAppURL "mailto:dexport.support@gmail.com"
 #define MyAppExeName "DexPort.exe"
-#define MySourceDist "..\dist_rc11_r22\DexPort"
-#define MyBrandedUninstaller "..\dist_branded_uninstaller_rc11_r22\DexPort-Uninstall.exe"
+#define MySourceDist "..\dist_v1.0.0\DexPort"
+#define MyBrandedUninstaller "..\dist_v1.0.0\DexPort-Uninstall.exe"
 #define MyAppIdKey "{9F82B3C4-7D6E-45A1-9B8C-123456789ABC}_is1"
 
 [Setup]
 AppId={{9F82B3C4-7D6E-45A1-9B8C-123456789ABC}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
+VersionInfoVersion=1.0.0.0
 AppPublisher={#MyAppPublisher}
 AppSupportURL={#MyAppURL}
 AppComments=Your content, on autopilot!
@@ -23,8 +24,8 @@ DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 DirExistsWarning=auto
 AllowNoIcons=yes
-OutputDir=..\dist_installer_rc11_r22
-OutputBaseFilename=DexPort_Setup_v{#MyAppVersion}-rc11-r22_win_x64
+OutputDir=..\dist_installer_v1.0.0
+OutputBaseFilename=DexPort_Setup_v1.0.0_payload_win_x64
 SetupIconFile=..\static\branding\vector_compare\DexPort_from_svg.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}
