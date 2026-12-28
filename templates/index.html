@@ -2621,7 +2621,8 @@
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -7150,7 +7151,7 @@
     body.is-settings-tab .content-scroll {
       display: flex;
       flex-direction: column;
-      padding: 0 22px 0 22px;
+      padding: 0;
       overflow: hidden;
     }
     #tab-settings.active {
@@ -7180,7 +7181,7 @@
       position: relative;
       z-index: 40;
       background: #0a0a0c;
-      padding: 16px 0 0 0;
+      padding: 16px 22px 0 22px;
       margin: 0;
     }
     .su-settings-top {
@@ -7342,7 +7343,7 @@
       max-width: none;
       overflow-y: auto;
       overflow-x: hidden;
-      padding: 14px 4px 32px 0;
+      padding: 14px 22px 22px 22px;
     }
     .settings-panel {
       display: none;
@@ -7359,7 +7360,7 @@
     .settings-panel[data-settings-panel="diagnostics"].active {
       flex: 0 0 auto;
       min-height: auto;
-      padding-bottom: 28px;
+      padding-bottom: 0;
     }
     .su-cat-header {
       display: flex;
@@ -10702,7 +10703,7 @@
                 </details>
 
                 <!-- 6. Logging, Backups & About / Legal -->
-                <div class="su-sec-grid dxp-lower-grid" id="dxp-lower-diag-grid" style="gap:14px; align-items:stretch; margin-bottom:6px;">
+                <div class="su-sec-grid dxp-lower-grid" id="dxp-lower-diag-grid" style="gap:14px; align-items:stretch;">
                   <div class="su-sec">
                     <div class="su-sec-head">
                       <div class="su-sec-title-wrap">
@@ -23556,7 +23557,7 @@
     @media (prefers-reduced-motion: reduce) {
       .dxp-action-tile, .dxp-tile-chev, .dxp-doc-row, .dxp-support-details, .dxp-backup-btn { transition:none !important; }
     }
-    dialog.dxp-dialog { position:fixed; inset:0; margin:auto; height:fit-content; background:#141417; color:#f4f4f5; border:1px solid #2a2a32; border-radius:12px; padding:0; max-width:560px; width:calc(100vw - 32px); max-height:calc(100vh - 48px); box-shadow:0 24px 64px rgba(0,0,0,0.72); overflow:hidden; }
+    dialog.dxp-dialog { position:fixed; inset:0; margin:auto; height:fit-content; background:#141417; color:#f4f4f5; border:1px solid #2a2a32; border-radius:14px; padding:0; max-width:560px; width:calc(100vw - 32px); max-height:calc(100vh - 56px); box-shadow:0 28px 72px rgba(0,0,0,0.78); overflow:hidden; }
     dialog.dxp-dialog:not([open]) { display:none; }
     #dexport-onboarding-modal { padding:0; width:min(640px, calc(100vw - 32px)); max-width:640px; height:min(560px, calc(100vh - 72px)); max-height:calc(100vh - 72px); border-radius:14px; background:#141417; border:1px solid #2a2a32; box-shadow:0 28px 72px rgba(0,0,0,0.78); overflow:hidden; }
     .dxp-ob-shell-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 24px 12px; flex-shrink:0; }
@@ -23608,15 +23609,15 @@
     @media (max-width: 560px) { .dxp-ob-folder-grid { grid-template-columns:1fr; } .dxp-ob-sum-grid { grid-template-columns:1fr; } }
     dialog.dxp-dialog[open] { display:flex; flex-direction:column; animation:dxpModalIn 160ms ease-out; }
     @keyframes dxpModalIn { from { opacity:0; transform:translateY(6px) scale(0.985); } to { opacity:1; transform:none; } }
-    dialog.dxp-dialog::backdrop { background:rgba(0,0,0,0.72); }
-    .dxp-modal-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 18px; border-bottom:1px solid #222228; }
+    dialog.dxp-dialog::backdrop { background:rgba(0,0,0,0.72); backdrop-filter:blur(4px); }
+    .dxp-modal-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:20px 22px 14px; border-bottom:1px solid #22222a; flex-shrink:0; }
     .dxp-modal-title-wrap { display:flex; align-items:center; gap:10px; min-width:0; }
-    .dxp-modal-sub { font-size:11.5px; color:#8e8e99; margin-top:2px; }
+    .dxp-modal-sub { font-size:12px; color:#9e9eaa; margin-top:3px; line-height:1.4; }
     .dxp-modal-x { width:30px; height:30px; border-radius:7px; background:transparent; border:1px solid transparent; color:#a1a1aa; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; transition:background 150ms ease, color 150ms ease, border-color 150ms ease; }
     .dxp-modal-x:hover { background:#1f1f26; color:#ffffff; border-color:#32323c; }
     .dxp-modal-x:focus-visible { outline:2px solid #e50914; outline-offset:2px; }
-    .dxp-modal-body { padding:16px 18px; font-size:12.5px; color:#c7c7d1; line-height:1.5; overflow:auto; max-height:60vh; }
-    .dxp-modal-foot { display:flex; align-items:center; justify-content:flex-end; gap:8px; padding:12px 18px; border-top:1px solid #222228; background:#111114; }
+    .dxp-modal-body { padding:18px 22px; font-size:13px; color:#c7c7d1; line-height:1.55; overflow:auto; flex:1 1 auto; min-height:0; max-height:calc(100vh - 200px); }
+    .dxp-modal-foot { display:flex; align-items:center; justify-content:flex-end; gap:8px; padding:14px 22px 18px; border-top:1px solid #22222a; background:transparent; flex-shrink:0; }
     .dxp-field { display:flex; flex-direction:column; gap:5px; }
     .dxp-field label { font-size:11.5px; font-weight:600; color:#e4e4e7; }
     .dxp-field textarea { resize:none; min-height:64px; max-height:160px; }
@@ -23702,9 +23703,8 @@
   <dialog id="dexport-support-modal" class="dxp-dialog" aria-labelledby="dxp-sup-title">
     <div class="dxp-modal-head">
       <div class="dxp-modal-title-wrap">
-        <span class="dxp-tile-icon dxp-comp-ico" id="dxp-sup-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
         <div style="min-width:0;">
-          <h3 id="dxp-sup-title" style="margin:0;font-size:14.5px;font-weight:600;color:#f4f4f5;">Support</h3>
+          <h3 id="dxp-sup-title" style="margin:0;font-size:16px;font-weight:650;letter-spacing:-0.2px;color:#f4f4f5;">Support</h3>
           <div id="dxp-sup-sub" class="dxp-modal-sub" style="display:none;"></div>
         </div>
       </div>
@@ -24878,7 +24878,7 @@
         if (!supModal || typeof supModal.showModal !== "function") return;
         if (supTitle) supTitle.textContent = title;
         if (supSub) { supSub.textContent = sub || ""; supSub.style.display = sub ? "block" : "none"; }
-        if (supBody) supBody.textContent = bodyText;
+        if (supBody) { supBody.style.whiteSpace = "pre-wrap"; supBody.textContent = bodyText; }
         if (supActions) {
           supActions.innerHTML = "";
           supActions.style.display = "flex";
