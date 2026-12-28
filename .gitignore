@@ -1,0 +1,54 @@
+# Secrets & user data
+.env
+.env.*
+!.env.example
+client_secret*.json
+token*.json
+*oauth*
+credentials/
+*.dpapi
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.pem
+*.key
+*.secret
+
+# Build & binary outputs
+build_*/
+dist_*/
+dexport-setup/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*$py.class
+*.so
+*.exe
+*.dll
+*.msi
+*.log
+*.tmp
+*.bak
+*.lock
+
+# Caches, virtualenvs & editor files
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+node_modules/
+
+# Temporary media & local backups
+*.mp4
+logs/
+backups/
+staging_*/

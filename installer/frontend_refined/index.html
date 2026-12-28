@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DexPort Setup</title>
+<link rel="icon" href="icon.png">
+<style>
+@font-face{font-family:Inter;src:url(inter.woff2) format('woff2');font-display:swap}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;padding:0;overflow:hidden;color-scheme:dark;font:14px Inter,Arial,sans-serif;color:#faf9fa;background:#0a0a0c}
+body{display:grid;place-items:center;padding:16px}
+main{width:min(840px,100%);max-height:100%;min-width:0;display:flex;flex-direction:column;gap:10px}
+article{background:#0a0a0c;border:1px solid #39393f;border-radius:17px;box-shadow:0 32px 80px #0009;overflow:hidden;display:flex;flex-direction:column;max-height:calc(100vh - 68px)}
+footer,nav,.row,.actions{display:flex;align-items:center;gap:10px}
+footer,nav{justify-content:space-between}
+#screen{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+section{flex:1;min-height:460px;max-height:calc(100vh - 120px);position:relative;display:grid;align-items:center;padding:24px clamp(24px,6vw,58px);isolation:isolate;overflow-y:auto;overflow-x:hidden;background:#0a0a0c}
+section.hero{text-align:center;padding:0 16px;min-height:540px;background:#0a0a0c;overflow:hidden}
+.welcome-meta{margin:20px auto 0;font-size:13.5px;color:#8e8e9b;letter-spacing:.15px}
+.art{position:absolute;inset:0;width:100%;height:100%;z-index:-1;background:radial-gradient(ellipse at 50% 54%,#81000a44,transparent 60%);pointer-events:none}
+.logo{width:min(320px,68%);display:block;margin:0 auto 18px;filter:drop-shadow(0 4px 18px #000)}
+.hero h1{font-size:27px;font-weight:700;letter-spacing:-.7px;margin:0 0 10px}
+.hero p{margin:0 auto 28px;max-width:480px;font-size:17.5px;line-height:1.5;color:#c2c2cc}
+.hero .primary{min-width:248px;padding:14px 26px;font-size:16.5px;font-weight:700}
+.hero>div{padding-top:14px}
+footer{padding:14px 28px 20px;flex-shrink:0;background:transparent!important;border-top:none!important;box-shadow:none!important;min-height:54px;font-size:12px;color:#8e8e99}
+.actions{margin-left:auto;font-size:13px;color:#fff;flex-wrap:wrap}
+nav{font-size:11.5px;color:#9e9eaa;padding:0 2px;flex-shrink:0;flex-wrap:wrap}
+nav .row{gap:8px}
+nav select{width:auto;padding:4px 8px;margin:0;background:#17171b;font-size:11.5px;border-color:#2d2d35}
+nav button{padding:4px 9px;font-size:11.5px;background:#17171b;border-color:#2d2d35}
+.dot{width:6px;height:6px;border-radius:50%;background:#ff4350;display:inline-block}
+button,input,select{font:inherit;color:inherit;border-radius:8px;border:1px solid #38383f;background:#202024;padding:9px 15px;max-width:100%}
+button{cursor:pointer;font-weight:600;transition:background 140ms ease,border-color 140ms ease,color 140ms ease,transform 140ms ease,box-shadow 140ms ease}
+button:hover{background:#303036;color:#fff}
+button:disabled{opacity:.55;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #ff8992;outline-offset:2px}
+.primary{background:#e50914;border-color:transparent;color:#fff;box-shadow:0 6px 20px rgba(229,9,20,0.28)}
+.primary:hover:not(:disabled){background:#b20710;border-color:transparent;color:#fff;transform:translateY(-1px);box-shadow:0 8px 24px rgba(178,7,16,0.38)}
+.primary:active:not(:disabled){transform:translateY(0)}
+.link{background:none;border:none;color:#bfbfc8;font-size:15px;font-weight:500;padding:6px 10px;display:block;margin:12px auto 0}
+.link:hover{background:none;color:#fff}
+.eyebrow{font-size:11px;color:#ff6970;font-weight:700;letter-spacing:1.4px;text-transform:uppercase}
+h1{font-size:26px;letter-spacing:-.7px;margin:6px 0 6px}
+p{color:#b4b4be;line-height:1.5;margin:0 0 14px}
+small{font-size:12px;color:#a2a2ae;line-height:1.45}
+.panel,label.option{background:#18181c;border:1px solid #2e2e35;padding:13px 15px;border-radius:10px;display:block;margin:8px 0;line-height:1.45;overflow-wrap:anywhere}
+label.option{cursor:pointer;display:flex;gap:11px;align-items:flex-start}
+label.option:has(:checked){background:#261316;border-color:#962631}
+.folder-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.folder-item{background:#17171b;border:1px solid #2c2c33;border-radius:10px;padding:12px 14px;display:flex;gap:11px;align-items:flex-start}
+.folder-item svg{color:#9e9eab;flex-shrink:0;margin-top:2px}
+.folder-item strong{display:block;font-size:13px;color:#faf9fa;margin-bottom:2px}
+.folder-item span{font-size:12px;color:#a6a6b2}
+.vis-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 12px}
+.vis-grid label.option{margin:0;padding:11px 12px;flex-direction:column;gap:6px}
+.vis-grid .vis-head{display:flex;align-items:center;gap:8px;width:100%}
+.vis-grid .vis-head svg{color:#b4b4c0;margin:0}
+.badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:10.5px;font-weight:600;letter-spacing:.2px}
+.badge-green{background:#102b22;color:#55dca5;border:1px solid #1f5c45}
+.badge-red{background:#351317;color:#ff848b;border:1px solid #6e222a}
+.badge-muted{background:#222228;color:#b4b4c0;border:1px solid #34343e}
+input[type=text],input[type=password],input[type=number],input[type=time]{width:100%;height:40px;background:#141418;padding:0 12px}
+input[type=checkbox],input[type=radio]{width:16px;height:16px;accent-color:#e41622;flex-shrink:0;margin-top:2px}
+label.row{padding:5px 0;cursor:pointer}
+.split{justify-content:space-between}
+.field-row{display:flex;gap:8px;align-items:center}
+.field-row>input{flex:1;min-width:0}
+.field-row>button{height:40px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.icon-btn{width:40px;padding:0;justify-content:center}
+.shield-note{display:inline-flex;align-items:center;gap:8px;color:#b8b8c4;font-size:13px;margin:4px 0 6px}
+.shield-note svg{color:#a8a8b6;flex-shrink:0}
+.track{height:7px;background:#303035;border-radius:8px;overflow:hidden;margin:16px 0}
+.track div{background:linear-gradient(90deg,#bb0713,#ff3440);height:100%;transition:width .15s}
+.showcase{background:#17171b;border:1px solid #2d2d34;border-radius:10px;padding:12px 14px;margin-top:14px}
+.showcase strong{color:#ff6970;font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;display:block;margin-bottom:3px}
+.big{font-size:22px;font-weight:700}
+.success{color:#55dca5}
+.danger{color:#ff848b}
+.muted{color:#afb0ba}
+.symbol{width:58px;height:58px;margin-bottom:10px}
+.center{text-align:center}
+.center p{max-width:440px;margin:0 auto 14px}
+.steps{margin:10px 0 6px;padding-left:18px;font-size:12.5px;color:#c2c2cc;line-height:1.65}
+details{margin-top:8px;font-size:12px;color:#a8a8b4}
+summary{cursor:pointer;color:#d6d6e0;font-weight:600}
+.ext-link{color:#ff848b;font-size:12.5px;font-weight:600;text-decoration:none;display:inline-block;margin:2px 0 10px}
+.ext-link:hover{text-decoration:underline}
+dialog{position:fixed;inset:0;margin:auto;height:fit-content;background:#19191c;border:1px solid #414148;color:#fff;max-width:min(390px,92vw);padding:22px;border-radius:16px}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 8px;font-size:18px}
+.row svg,button svg{vertical-align:middle}
+#page{animation:enter .2s ease-out}
+@keyframes enter{from{opacity:.25;transform:translateY(3px)}to{opacity:1;transform:none}}
+@media(max-width:700px){.vis-grid{grid-template-columns:1fr}.folder-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Unified single-window production presentation (no nested outer box, no duplicate Close, no preview nav) */
+body.is-production{padding:0;place-items:stretch;background:#0a0a0c}
+body.is-production main{width:100%;height:100vh;max-height:100vh;gap:0;background:#0a0a0c}
+body.is-production article{flex:1;height:100vh;max-height:100vh;border:none;border-radius:0;box-shadow:none;background:#0a0a0c}
+body.is-production nav{display:none!important}
+body.is-production section{max-height:none}
+/* Cleaner preview separation: minimal compact outer padding, distinct dev strip below */
+body:not(.is-production){padding:12px}
+body:not(.is-production) main{gap:8px}
+body:not(.is-production) article{border-radius:12px;box-shadow:0 18px 48px #0008}
+body:not(.is-production) nav{padding:4px 8px;border:1px solid #26262e;border-radius:8px;background:#111115}
+.win-drag-bar{display:none;position:fixed;top:0;left:0;right:92px;height:40px;z-index:50;cursor:default}
+.win-ctrls{display:none;position:fixed;top:0;right:0;z-index:60;align-items:center}
+body.is-frameless .win-drag-bar,body.is-frameless .win-ctrls{display:flex}
+.win-ctrl{width:46px;height:34px;border:none;border-radius:0;background:transparent;color:#c2c2cc;display:inline-flex;align-items:center;justify-content:center;padding:0;font-weight:400;transition:background 140ms ease,color 140ms ease}
+.win-ctrl:hover{background:#24242c;color:#fff;transform:none;box-shadow:none}
+.win-ctrl.close:hover{background:#e50914;color:#fff}
+</style>
+</head>
+<body>
+<div class="win-drag-bar" id="winDragBar" onmousedown="startWinDrag(event)"></div>
+<div class="win-ctrls" aria-label="Window controls">
+  <button type="button" class="win-ctrl" onclick="winMinimize()" aria-label="Minimize" title="Minimize">
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2"><line x1="1" y1="5" x2="9" y2="5"/></svg>
+  </button>
+  <button type="button" class="win-ctrl close" onclick="winClose()" aria-label="Close" title="Close">
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><line x1="1.5" y1="1.5" x2="8.5" y2="8.5"/><line x1="8.5" y1="1.5" x2="1.5" y2="8.5"/></svg>
+  </button>
+</div>
+<main>
+  <article>
+    <div id="screen"></div>
+  </article>
+  <!-- External developer-only preview toolbar (outside consumer window) -->
+  <nav>
+    <span class="row"><i class="dot"></i> Preview only · No changes to your PC</span>
+    <div class="row">
+      <select id="devState" aria-label="Simulate edge state" onchange="setDevState(this.value)" style="display:none"></select>
+      <select id="jump" aria-label="Jump to screen" onchange="go(+this.value)"></select>
+      <button type="button" onclick="location.reload()">Restart</button>
+    </div>
+  </nav>
+</main>
+<dialog id="box">
+  <h2>Exit setup?</h2>
+  <p>Your progress in this preview will be reset.</p>
+  <div class="actions">
+    <button type="button" onclick="box.close()">Keep going</button>
+    <button type="button" class="primary" onclick="location.reload()">Exit preview</button>
+  </div>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>

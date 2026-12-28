@@ -1,0 +1,236 @@
+/**
+ * ShortsUploader Stage 10 - Isolated CSS Design Foundation & Tokens
+ * Based on approved Operations Overview primary reference design
+ * Fully isolated to prevent premature visual alterations to the application
+ */
+
+/* fonts.css is loaded directly by templates/index.html; avoid duplicate @import */
+
+:root {
+  /* ========================================================================
+     1. COLOR PALETTE (LOCKED STAGE 10 SPECIFICATIONS)
+     ======================================================================== */
+  --s10-bg-app: #0a0a0c;             /* Application background (near-black) */
+  --s10-bg-sidebar: #0e0e11;         /* Sidebar background */
+  --s10-bg-card: #141417;            /* Card surface background */
+  --s10-bg-card-elevated: #1a1a1f;   /* Elevated surfaces, hover states */
+  --s10-bg-card-glow: rgba(var(--s10-brand-red-rgb), 0.05); /* Subtle dark-red glow */
+  --s10-bg-dropzone: rgba(var(--s10-brand-red-rgb), 0.08);  /* Dump clips dropzone tint */
+
+  --s10-border: #222228;             /* Standard card & divider border */
+  --s10-border-subtle: #19191f;      /* Subtle inner border */
+  --s10-border-red: rgba(229, 9, 20, 0.5); /* Red dashed/solid accent border */
+  --s10-border-red-active: #e50914;  /* Active red border */
+
+  --s10-brand-red: #ff0000;          /* Official DexPort logo red (decorative fades & glows) */
+  --s10-brand-red-rgb: 255, 0, 0;
+  --s10-accent-red: #e50914;         /* YouTube red primary accent */
+  --s10-accent-red-hover: #ff1f2d;   /* Hover state for red controls */
+  --s10-accent-red-muted: rgba(var(--s10-brand-red-rgb), 0.15); /* Faded red backings */
+  --s10-accent-red-gradient: linear-gradient(90deg, rgba(var(--s10-brand-red-rgb), 0.22) 0%, rgba(var(--s10-brand-red-rgb), 0.0) 100%);
+
+  --s10-text-primary: #ffffff;       /* Primary text (white) */
+  --s10-text-secondary: #8e8e99;     /* Secondary text (muted gray) */
+  --s10-text-muted: #7d7d8c;         /* Tertiary / compact text (WCAG AA >= 4.5:1 on #141417) */
+  --s10-status-green: #22c55e;       /* Connected channel handle, success */
+  --s10-status-green-muted: rgba(34, 197, 94, 0.15);
+
+  /* ========================================================================
+     2. TYPOGRAPHY SYSTEM (LOCKED STAGE 10 SPECIFICATIONS)
+     ======================================================================== */
+  --s10-font-brand: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --s10-font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --s10-font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Spec 1: ShortsUploader application branding */
+  --s10-type-brand-size: 25px;
+  --s10-type-brand-weight: 800;
+  --s10-type-brand-line-height: 1.15;
+
+  /* Spec 2: Main tab headings (Operations Overview, etc.) */
+  --s10-type-title-size: 23px;
+  --s10-type-title-weight: 700;
+  --s10-type-title-line-height: 1.2;
+
+  /* Spec 3: Section headings (Dump your clips here, Publishing Activity, etc.) */
+  --s10-type-section-size: 19px;
+  --s10-type-section-weight: 600;
+  --s10-type-section-line-height: 1.25;
+
+  /* Spec 4: Sidebar navigation links */
+  --s10-type-nav-size: 15px;
+  --s10-type-nav-weight: 500;
+  --s10-type-nav-line-height: 1.2;
+
+  /* Spec 5: Studio Operations subtitle */
+  --s10-type-subtitle-size: 13px;
+  --s10-type-subtitle-weight: 400;
+  --s10-type-subtitle-line-height: 1.25;
+
+  /* Spec 6: KPI labels (TODAY'S CAP, READY FOR REVIEW, etc.) */
+  --s10-type-kpi-label-size: 12px;
+  --s10-type-kpi-label-weight: 600;
+  --s10-type-kpi-label-line-height: 1.2;
+  --s10-type-kpi-label-transform: uppercase;
+  --s10-type-kpi-label-spacing: 0.5px;
+
+  /* Spec 7: KPI numbers (7/10, 0, 2, etc.) */
+  --s10-type-kpi-number-size: 28px;
+  --s10-type-kpi-number-weight: 700;
+  --s10-type-kpi-number-line-height: 1.1;
+
+  /* Spec 8: Buttons and table values */
+  --s10-type-btn-size: 13px;
+  --s10-type-btn-weight: 500;
+  --s10-type-btn-line-height: 1.3;
+
+  /* Spec 9: Secondary descriptions / file details */
+  --s10-type-desc-size: 12px;
+  --s10-type-desc-weight: 400;
+  --s10-type-desc-line-height: 1.35;
+
+  /* ========================================================================
+     3. ICONOGRAPHY & STROKES (LUCIDE 24x24 / 2px STROKE)
+     ======================================================================== */
+  --s10-icon-nav-size: 22px;
+  --s10-icon-toolbar-size: 20px;
+  --s10-icon-kpi-size: 20px;
+  --s10-icon-stroke-width: 2px;
+  --s10-icon-color-idle: #ffffff;
+  --s10-icon-color-muted: #8e8e99;
+  --s10-icon-color-red: #e50914;
+
+  /* ========================================================================
+     4. SPACING & LAYOUT TOKENS
+     ======================================================================== */
+  --s10-space-2xs: 2px;
+  --s10-space-xs: 4px;
+  --s10-space-sm: 8px;
+  --s10-space-md: 12px;
+  --s10-space-lg: 16px;
+  --s10-space-xl: 20px;
+  --s10-space-2xl: 24px;
+  --s10-space-3xl: 32px;
+
+  --s10-sidebar-width-expanded: 240px;
+  --s10-sidebar-width-collapsed: 68px;
+  --s10-header-height: 64px;
+
+  /* ========================================================================
+     5. BORDER RADII
+     ======================================================================== */
+  --s10-radius-xs: 4px;
+  --s10-radius-sm: 6px;
+  --s10-radius-md: 8px;
+  --s10-radius-lg: 12px;
+  --s10-radius-xl: 16px;
+  --s10-radius-full: 9999px;
+
+  /* ========================================================================
+     6. SHADOWS & GLOWS
+     ======================================================================== */
+  --s10-shadow-card: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --s10-shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.6);
+  --s10-glow-red-subtle: 0 0 16px rgba(var(--s10-brand-red-rgb), 0.15);
+  --s10-glow-red-strong: 0 0 24px rgba(var(--s10-brand-red-rgb), 0.35);
+
+  /* ========================================================================
+     7. TRANSITIONS & TIMING
+     ======================================================================== */
+  --s10-transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --s10-transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --s10-transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ==========================================================================
+   ISOLATED STAGE 10 COMPONENT FOUNDATION (Scoped under .stage10-*)
+   Does NOT alter the live application until classes are bound in Phases 3 & 4.
+   ========================================================================== */
+
+.stage10-brand-title {
+  font-family: var(--s10-font-brand);
+  font-size: var(--s10-type-brand-size);
+  font-weight: var(--s10-type-brand-weight);
+  line-height: var(--s10-type-brand-line-height);
+  color: var(--s10-text-primary);
+  letter-spacing: -0.5px;
+}
+
+.stage10-tab-title {
+  font-family: var(--s10-font-heading);
+  font-size: var(--s10-type-title-size);
+  font-weight: var(--s10-type-title-weight);
+  line-height: var(--s10-type-title-line-height);
+  color: var(--s10-text-primary);
+}
+
+.stage10-section-title {
+  font-family: var(--s10-font-body);
+  font-size: var(--s10-type-section-size);
+  font-weight: var(--s10-type-section-weight);
+  line-height: var(--s10-type-section-line-height);
+  color: var(--s10-text-primary);
+}
+
+.stage10-nav-text {
+  font-family: var(--s10-font-body);
+  font-size: var(--s10-type-nav-size);
+  font-weight: var(--s10-type-nav-weight);
+  line-height: var(--s10-type-nav-line-height);
+}
+
+.stage10-subtitle {
+  font-family: var(--s10-font-body);
+  font-size: var(--s10-type-subtitle-size);
+  font-weight: var(--s10-type-subtitle-weight);
+  line-height: var(--s10-type-subtitle-line-height);
+  color: var(--s10-text-secondary);
+}
+
+.stage10-kpi-label {
+  font-family: var(--s10-font-body);
+  font-size: var(--s10-type-kpi-label-size);
+  font-weight: var(--s10-type-kpi-label-weight);
+  line-height: var(--s10-type-kpi-label-line-height);
+  text-transform: var(--s10-type-kpi-label-transform);
+  letter-spacing: var(--s10-type-kpi-label-spacing);
+  color: var(--s10-text-secondary);
+}
+
+.stage10-kpi-value {
+  font-family: var(--s10-font-body);
+  font-size: var(--s10-type-kpi-number-size);
+  font-weight: var(--s10-type-kpi-number-weight);
+  line-height: var(--s10-type-kpi-number-line-height);
+  color: var(--s10-text-primary);
+  font-feature-settings: 'tnum' on, 'lnum' on;
+}
+
+.stage10-body-text {
+  font-family: var(--s10-font-body);
+  font-size: var(--s10-type-btn-size);
+  font-weight: var(--s10-type-btn-weight);
+  line-height: var(--s10-type-btn-line-height);
+  color: var(--s10-text-primary);
+}
+
+.stage10-secondary-text {
+  font-family: var(--s10-font-body);
+  font-size: var(--s10-type-desc-size);
+  font-weight: var(--s10-type-desc-weight);
+  line-height: var(--s10-type-desc-line-height);
+  color: var(--s10-text-secondary);
+}
+
+/* Lucide Icon Base Styling */
+.lucide {
+  stroke-width: var(--s10-icon-stroke-width);
+  stroke: currentColor;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+  transition: stroke var(--s10-transition-fast), transform var(--s10-transition-fast);
+}
