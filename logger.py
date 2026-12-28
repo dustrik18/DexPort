@@ -110,7 +110,7 @@ def get_log_dir() -> Path:
         pass
 
     # Safe fallback to tempdir
-    temp_log_dir = Path(tempfile.gettempdir()) / "ShortsUploader" / "logs"
+    temp_log_dir = Path(tempfile.gettempdir()) / "DexPort" / "logs"
     try:
         temp_log_dir.mkdir(parents=True, exist_ok=True)
     except Exception:

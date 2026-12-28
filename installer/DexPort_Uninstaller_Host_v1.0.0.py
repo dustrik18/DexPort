@@ -247,6 +247,33 @@ def make_handler(frontend_dir: Path, state: UninstallerState):
     return UninstHandler
 
 
+def _configure_win32_user32(user32, kernel32) -> None:
+    """Declares explicit 64-bit-safe ctypes argtypes/restype for foreground APIs."""
+    from ctypes import wintypes
+    user32.IsIconic.argtypes = [wintypes.HWND]
+    user32.IsIconic.restype = wintypes.BOOL
+    user32.ShowWindow.argtypes = [wintypes.HWND, ctypes_int := __import__("ctypes").c_int]
+    user32.ShowWindow.restype = wintypes.BOOL
+    user32.GetForegroundWindow.argtypes = []
+    user32.GetForegroundWindow.restype = wintypes.HWND
+    user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, __import__("ctypes").POINTER(wintypes.DWORD)]
+    user32.GetWindowThreadProcessId.restype = wintypes.DWORD
+    kernel32.GetCurrentThreadId.argtypes = []
+    kernel32.GetCurrentThreadId.restype = wintypes.DWORD
+    user32.AttachThreadInput.argtypes = [wintypes.DWORD, wintypes.DWORD, wintypes.BOOL]
+    user32.AttachThreadInput.restype = wintypes.BOOL
+    user32.SetWindowPos.argtypes = [
+        wintypes.HWND, wintypes.HWND, ctypes_int, ctypes_int, ctypes_int, ctypes_int, wintypes.UINT
+    ]
+    user32.SetWindowPos.restype = wintypes.BOOL
+    user32.BringWindowToTop.argtypes = [wintypes.HWND]
+    user32.BringWindowToTop.restype = wintypes.BOOL
+    user32.SetForegroundWindow.argtypes = [wintypes.HWND]
+    user32.SetForegroundWindow.restype = wintypes.BOOL
+    user32.SetActiveWindow.argtypes = [wintypes.HWND]
+    user32.SetActiveWindow.restype = wintypes.HWND
+
+
 def _allow_set_foreground_window() -> None:
     if sys.platform != "win32":
         return
@@ -269,14 +296,16 @@ def _bring_to_front(win) -> None:
         return
     try:
         import ctypes
+        from ctypes import wintypes
         user32 = ctypes.windll.user32
         kernel32 = ctypes.windll.kernel32
-        hwnd = int(win.winId())
+        _configure_win32_user32(user32, kernel32)
+        hwnd = wintypes.HWND(int(win.winId()))
         SW_RESTORE = 9
         SWP_NOMOVE = 0x0002
         SWP_NOSIZE = 0x0001
         SWP_SHOWWINDOW = 0x0040
-        HWND_TOPMOST = -1
+        HWND_TOPMOST = wintypes.HWND(-1)
 
         if user32.IsIconic(hwnd):
             user32.ShowWindow(hwnd, SW_RESTORE)
@@ -305,12 +334,15 @@ def _clear_topmost(win) -> None:
         return
     try:
         import ctypes
+        from ctypes import wintypes
         user32 = ctypes.windll.user32
-        hwnd = int(win.winId())
+        kernel32 = ctypes.windll.kernel32
+        _configure_win32_user32(user32, kernel32)
+        hwnd = wintypes.HWND(int(win.winId()))
         SWP_NOMOVE = 0x0002
         SWP_NOSIZE = 0x0001
         SWP_NOACTIVATE = 0x0010
-        HWND_NOTOPMOST = -2
+        HWND_NOTOPMOST = wintypes.HWND(-2)
         user32.SetWindowPos(hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE)
     except Exception:
         pass
@@ -433,22 +465,33 @@ def _run_frameless_webview2(url: str, title: str, width: int, height: int, icon_
         state.frameless = True
         win = FramelessUninstWindow()
         state.window_action = lambda act: win._action_signal.emit(act)
+        _topmost_state = {"cleared": False}
         _initial_load_raised = {"done": False}
+
+        def _raise_if_active() -> None:
+            if not _topmost_state["cleared"]:
+                _bring_to_front(win)
+
+        def _clear_once() -> None:
+            if not _topmost_state["cleared"]:
+                _topmost_state["cleared"] = True
+                _clear_topmost(win)
+
         if hasattr(win.web, "loadingChanged"):
             def _on_loading_changed(req) -> None:
                 try:
                     if not _initial_load_raised["done"] and hasattr(win.web, "isLoading") and not win.web.isLoading():
                         _initial_load_raised["done"] = True
-                        _bring_to_front(win)
-                        QtCore.QTimer.singleShot(250, lambda: _clear_topmost(win))
+                        _raise_if_active()
+                        QtCore.QTimer.singleShot(250, _clear_once)
                 except Exception:
                     pass
             win.web.loadingChanged.connect(_on_loading_changed)
         win.show()
-        _bring_to_front(win)
-        QtCore.QTimer.singleShot(150, lambda: _bring_to_front(win))
-        QtCore.QTimer.singleShot(500, lambda: _bring_to_front(win))
-        QtCore.QTimer.singleShot(700, lambda: _clear_topmost(win))
+        _raise_if_active()
+        QtCore.QTimer.singleShot(150, _raise_if_active)
+        QtCore.QTimer.singleShot(500, _raise_if_active)
+        QtCore.QTimer.singleShot(700, _clear_once)
         app.exec()
         return True
     except Exception as exc:

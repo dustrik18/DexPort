@@ -254,9 +254,9 @@ def get_pid_file() -> Path:
     elif getattr(sys, "frozen", False):
         local_app_data = os.environ.get("LOCALAPPDATA")
         if local_app_data:
-            pid_dir = Path(local_app_data) / "ShortsUploader"
+            pid_dir = Path(local_app_data) / "DexPort"
         else:
-            pid_dir = Path.home() / ".shorts_uploader"
+            pid_dir = Path.home() / ".dexport"
     else:
         pid_dir = PROJECT_DIR
     try:
@@ -1980,15 +1980,32 @@ def api_system_open_external_url():
     """Safely opens an allowlisted Google URL in the user's primary browser."""
     data = request.get_json(silent=True) or {}
     url = str(data.get("url") or "").strip()
-    allowed_prefixes = (
-        "https://mail.google.com/mail/?view=cm&fs=1",
-        "https://console.cloud.google.com/",
-        "https://aistudio.google.com/",
-    )
-    if not any(url.startswith(p) for p in allowed_prefixes) or "authuser=" in url.lower():
-        return jsonify({"ok": False, "opened": False, "error": "URL is not allowlisted for external launch."}), 400
     if len(url) > 2200:
         return jsonify({"ok": False, "opened": False, "error": "URL exceeds safe length limit."}), 400
+    from urllib.parse import parse_qs, unquote, urlparse
+    parsed = urlparse(url)
+    hostname = (parsed.hostname or "").lower()
+    allowed_hosts = {
+        "mail.google.com",
+        "console.cloud.google.com",
+        "aistudio.google.com",
+    }
+    if (
+        parsed.scheme.lower() != "https"
+        or hostname not in allowed_hosts
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.port not in (None, 443)
+    ):
+        return jsonify({"ok": False, "opened": False, "error": "URL is not allowlisted for external launch."}), 400
+    qs = parse_qs(parsed.query, keep_blank_values=True)
+    lower_qs_keys = {k.lower() for k in qs.keys()}
+    decoded_url = unquote(unquote(url)).lower()
+    if "authuser" in lower_qs_keys or "authuser=" in decoded_url:
+        return jsonify({"ok": False, "opened": False, "error": "URL is not allowlisted for external launch."}), 400
+    if hostname == "mail.google.com":
+        if parsed.path != "/mail/" or qs.get("view") != ["cm"] or qs.get("fs") != ["1"]:
+            return jsonify({"ok": False, "opened": False, "error": "URL is not allowlisted for external launch."}), 400
     if app.config.get("TESTING"):
         return jsonify({"ok": True, "opened": True, "simulated": True, "url": url}), 200
     try:

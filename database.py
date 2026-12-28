@@ -135,9 +135,6 @@ def get_default_db_path() -> Path:
         data_dir.mkdir(parents=True, exist_ok=True)
         migrate_legacy_appdata_if_needed(data_dir)
         return data_dir / "uploads.db"
-    prod_path = Path(r"D:\YouTube\ShortsUploader\uploads.db")
-    if prod_path.exists():
-        return prod_path
     return PROJECT_DIR / "uploads.db"
 
 try:
