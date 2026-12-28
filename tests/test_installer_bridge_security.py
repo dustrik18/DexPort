@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import http.server
+import importlib.util
 import json
+import re
 import sys
 import threading
 import unittest
@@ -10,8 +12,29 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "installer"))
-import DexPort_Installer_Host as host  # noqa: E402
+_INSTALLER_DIR = Path(__file__).resolve().parent.parent / "installer"
+_HOST_RE = re.compile(r"^DexPort_Installer_Host_v(\d+)\.(\d+)\.(\d+)\.py$")
+
+
+def _load_latest_installer_host():
+    candidates = []
+    for p in _INSTALLER_DIR.iterdir():
+        m = _HOST_RE.match(p.name)
+        if m and p.is_file():
+            candidates.append((tuple(int(g) for g in m.groups()), p))
+    if not candidates:
+        raise FileNotFoundError(f"No DexPort_Installer_Host_vX.Y.Z.py found in {_INSTALLER_DIR}")
+    _, latest_path = max(candidates, key=lambda item: item[0])
+    spec = importlib.util.spec_from_file_location("dexport_installer_host", latest_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Could not create module spec for {latest_path}")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+host = _load_latest_installer_host()  # noqa: E402
 
 
 class TestInstallerBridgeSecurity(unittest.TestCase):
