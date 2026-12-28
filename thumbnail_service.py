@@ -172,9 +172,9 @@ def get_thumbnail_cache_dir() -> Path:
                 return cached_path
 
     if base_dir:
-        cache_dir = Path(base_dir) / "ShortsUploader" / "thumbnails"
+        cache_dir = Path(base_dir) / "DexPort" / "thumbnails"
     else:
-        cache_dir = Path.home() / ".ShortsUploader" / "thumbnails"
+        cache_dir = Path.home() / ".DexPort" / "thumbnails"
 
     try:
         cache_dir.mkdir(parents=True, exist_ok=True)
@@ -185,7 +185,7 @@ def get_thumbnail_cache_dir() -> Path:
             _VERIFIED_CACHE_DIR = (base_dir, home_str, cache_dir)
         return cache_dir
     except (OSError, PermissionError):
-        fallback_dir = Path(tempfile.gettempdir()) / "ShortsUploader" / "thumbnails"
+        fallback_dir = Path(tempfile.gettempdir()) / "DexPort" / "thumbnails"
         fallback_dir.mkdir(parents=True, exist_ok=True)
         with _CACHE_DIR_LOCK:
             _VERIFIED_CACHE_DIR = (base_dir, home_str, fallback_dir)

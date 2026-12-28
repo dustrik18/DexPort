@@ -300,7 +300,7 @@ RESOURCE_DIR = get_resource_dir()
 app = Flask(__name__, template_folder=str(RESOURCE_DIR / "templates"), static_folder=str(RESOURCE_DIR / "static"))
 app.config["SECRET_KEY"] = secrets.token_hex(32)
 CSRF_TOKEN = secrets.token_hex(32)
-BUILD_VERSION = "1.0.1"
+BUILD_VERSION = "1.0.2"
 LAUNCH_SESSION_ID = secrets.token_hex(12)
 
 

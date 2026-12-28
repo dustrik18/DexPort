@@ -270,7 +270,7 @@ def review_queued_clips() -> None:
     """Displays all prepared and queued clips with their metadata and schedule."""
     queued = list_queue()
     print("\n" + "=" * 75)
-    print(f"  ShortsUploader - Queue Review ({len(queued)} clips)")
+    print(f"  DexPort - Queue Review ({len(queued)} clips)")
     print("=" * 75)
 
     if not queued:
@@ -511,7 +511,7 @@ def execute_scheduled_uploads(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="ShortsUploader - Batch Analysis & Native Server-Side Scheduled Publishing"
+        description="DexPort - Batch Analysis & Native Server-Side Scheduled Publishing"
     )
     parser.add_argument(
         "--prepare",

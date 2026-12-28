@@ -7,6 +7,7 @@ Converts IST timestamps correctly to UTC ISO 8601 for YouTube's native status.pu
 and supports scheduling multiple days in advance.
 """
 
+import logging
 from datetime import datetime, time as dtime, timedelta, timezone
 from pathlib import Path
 from typing import List, Optional, Tuple
@@ -31,8 +32,8 @@ def get_max_uploads_per_day(db_path: Optional[Path] = None) -> int:
         val = get_setting("max_uploads_per_day", default=DEFAULT_MAX_UPLOADS_PER_DAY, db_path=db_path)
         if val is not None:
             return max(MIN_DAILY_CAP, min(MAX_DAILY_CAP, int(val)))
-    except Exception:
-        pass
+    except Exception as _dbg_exc:
+        logging.getLogger("ShortsUploader").debug("scheduler.py:%d ignored %s", 34, type(_dbg_exc).__name__)
     return DEFAULT_MAX_UPLOADS_PER_DAY
 
 # 10 evenly spaced upload slots across active viewing hours (09:00 to 22:30 IST)
@@ -277,8 +278,8 @@ def parse_datetime_local_input(dt_local_str: str) -> Optional[datetime]:
         if dt.tzinfo is not None:
             return dt.astimezone(IST)
         return dt.replace(tzinfo=IST)
-    except Exception:
-        pass
+    except Exception as _dbg_exc:
+        logging.getLogger("ShortsUploader").debug("scheduler.py:%d ignored %s", 280, type(_dbg_exc).__name__)
 
     # 4. Fallback for common space-separated formats
     for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d"):

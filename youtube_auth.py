@@ -11,6 +11,7 @@ credential status verification without leaking secret keys or tokens.
 """
 
 from __future__ import annotations
+import logging
 
 import json
 import os
@@ -199,8 +200,8 @@ class _LiveWriteTestVideosResource:
                 for vid in (data.get("allowed_video_ids") or []):
                     if str(vid).strip():
                         self.allowed_video_ids.add(str(vid).strip())
-        except Exception:
-            pass
+        except Exception as _dbg_exc:
+            logging.getLogger("ShortsUploader").debug("youtube_auth.py:%d ignored %s", 202, type(_dbg_exc).__name__)
 
     def _save_persistent_state(self) -> None:
         if not self._state_file:
@@ -217,8 +218,8 @@ class _LiveWriteTestVideosResource:
                 ),
                 encoding="utf-8",
             )
-        except Exception:
-            pass
+        except Exception as _dbg_exc:
+            logging.getLogger("ShortsUploader").debug("youtube_auth.py:%d ignored %s", 220, type(_dbg_exc).__name__)
 
     def list(self, *args, **kwargs):
         id_arg = str(kwargs.get("id") or "").strip()
@@ -478,8 +479,8 @@ def get_credentials_dir() -> Path:
 
     try:
         creds_dir.mkdir(parents=True, exist_ok=True)
-    except Exception:
-        pass
+    except Exception as _dbg_exc:
+        logging.getLogger("ShortsUploader").debug("youtube_auth.py:%d ignored %s", 481, type(_dbg_exc).__name__)
     return creds_dir
 
 
@@ -540,8 +541,8 @@ def get_token_file() -> Path:
                 try:
                     shutil.copy2(candidate, target_token)
                     break
-                except Exception:
-                    pass
+                except Exception as _dbg_exc:
+                    logging.getLogger("ShortsUploader").debug("youtube_auth.py:%d ignored %s", 543, type(_dbg_exc).__name__)
 
     if target_token.exists() or os.environ.get("SHORTSUPLOADER_ISOLATED_TEST") == "1":
         return target_token
@@ -631,8 +632,8 @@ def get_channel_cache_file() -> Path:
     try:
         creds_dir.mkdir(parents=True, exist_ok=True)
         return target
-    except Exception:
-        pass
+    except Exception as _dbg_exc:
+        logging.getLogger("ShortsUploader").debug("youtube_auth.py:%d ignored %s", 634, type(_dbg_exc).__name__)
     return DEV_PROJECT_DIR / "channel_info.json"
 
 
@@ -659,8 +660,8 @@ def get_channel_avatar_file() -> Path:
     try:
         target.parent.mkdir(parents=True, exist_ok=True)
         return target
-    except Exception:
-        pass
+    except Exception as _dbg_exc:
+        logging.getLogger("ShortsUploader").debug("youtube_auth.py:%d ignored %s", 662, type(_dbg_exc).__name__)
 
     return DEV_PROJECT_DIR / "icons" / "channel_avatar.png"
 
@@ -708,8 +709,8 @@ def fetch_and_cache_channel_avatar(
                         or thumbs.get("medium", {}).get("url")
                         or thumbs.get("default", {}).get("url")
                     )
-            except Exception:
-                pass
+            except Exception as _dbg_exc:
+                logging.getLogger("ShortsUploader").debug("youtube_auth.py:%d ignored %s", 711, type(_dbg_exc).__name__)
 
     if url_to_download:
         try:
@@ -728,8 +729,8 @@ def fetch_and_cache_channel_avatar(
                             return None
                     avatar_file.write_bytes(data)
                     return avatar_file
-        except Exception:
-            pass
+        except Exception as _dbg_exc:
+            logging.getLogger("ShortsUploader").debug("youtube_auth.py:%d ignored %s", 731, type(_dbg_exc).__name__)
 
     if avatar_file.is_file() and avatar_file.stat().st_size > 0:
         return avatar_file
@@ -744,8 +745,8 @@ def get_cached_channel_info() -> Optional[Dict[str, str]]:
             data = json.loads(cache_file.read_text(encoding="utf-8"))
             if isinstance(data, dict) and "channel_title" in data:
                 return data
-        except Exception:
-            pass
+        except Exception as _dbg_exc:
+            logging.getLogger("ShortsUploader").debug("youtube_auth.py:%d ignored %s", 747, type(_dbg_exc).__name__)
 
     # No fabricated developer-specific channel fallback for public users
     return None
@@ -849,8 +850,8 @@ def find_client_secrets_file() -> Path:
                 if not persistent_secret.exists():
                     try:
                         shutil.copy2(env_path, persistent_secret)
-                    except Exception:
-                        pass
+                    except Exception as _dbg_exc:
+                        logging.getLogger("ShortsUploader").debug("youtube_auth.py:%d ignored %s", 852, type(_dbg_exc).__name__)
                 return env_path
 
     # 2. Persistent credentials directory
@@ -1005,12 +1006,22 @@ def get_credentials(force_reauth: bool = False, interactive: bool = False) -> Cr
         return creds
 
     if creds and creds.expired and creds.refresh_token:
+        prior_refresh_token = creds.refresh_token
         try:
             print("[OAuth] Access token is expired. Refreshing token using stored refresh token...")
             Request = _load_auth_request_cls()
             creds.refresh(Request())
+            # Defensively preserve prior refresh_token if omitted from refreshed payload
+            refreshed_json = creds.to_json()
+            try:
+                refreshed_data = json.loads(refreshed_json)
+                if isinstance(refreshed_data, dict) and not refreshed_data.get("refresh_token") and prior_refresh_token:
+                    refreshed_data["refresh_token"] = prior_refresh_token
+                    refreshed_json = json.dumps(refreshed_data)
+            except Exception as ser_err:
+                logging.getLogger("ShortsUploader").debug("Could not inspect refreshed token payload (%s)", type(ser_err).__name__)
             # Save refreshed credentials
-            save_token_json_str(token_file, creds.to_json())
+            save_token_json_str(token_file, refreshed_json)
             # Keep dev token file synchronized only outside test isolation & DPAPI modes
             if (
                 not is_dpapi_token_mode_enabled()
@@ -1021,8 +1032,8 @@ def get_credentials(force_reauth: bool = False, interactive: bool = False) -> Cr
                 if dev_token.exists() and dev_token.resolve() != token_file.resolve():
                     try:
                         shutil.copy2(token_file, dev_token)
-                    except Exception:
-                        pass
+                    except Exception as _dbg_exc:
+                        logging.getLogger("ShortsUploader").debug("youtube_auth.py:%d ignored %s", 1034, type(_dbg_exc).__name__)
             print("[OAuth] Token successfully refreshed.")
             return creds
         except Exception as refresh_err:
@@ -1103,8 +1114,8 @@ def get_credentials(force_reauth: bool = False, interactive: bool = False) -> Cr
         if dev_token.exists() and dev_token.resolve() != token_file.resolve():
             try:
                 shutil.copy2(token_file, dev_token)
-            except Exception:
-                pass
+            except Exception as _dbg_exc:
+                logging.getLogger("ShortsUploader").debug("youtube_auth.py:%d ignored %s", 1116, type(_dbg_exc).__name__)
     print(f"[OAuth] Authorization credentials validated and saved securely to '{saved_path}'.")
 
     return new_creds
@@ -1166,8 +1177,8 @@ def _record_oauth_api_telemetry(operation: str, status: str = "ok", estimated_un
             source_type=source_type,
             db_path=db_override,
         )
-    except Exception:
-        pass
+    except Exception as _dbg_exc:
+        logging.getLogger("ShortsUploader").debug("youtube_auth.py:%d ignored %s", 1179, type(_dbg_exc).__name__)
 
 
 def get_authorized_channel(
@@ -1218,8 +1229,8 @@ def get_authorized_channel(
         if avatar_url:
             try:
                 fetch_and_cache_channel_avatar(avatar_url=avatar_url, expected_generation=gen)
-            except Exception:
-                pass
+            except Exception as _dbg_exc:
+                logging.getLogger("ShortsUploader").debug("youtube_auth.py:%d ignored %s", 1231, type(_dbg_exc).__name__)
 
         return info
 
@@ -1333,8 +1344,8 @@ def record_oauth_error(error_code: str, message: str) -> None:
             database.set_setting("youtube_auth_revoked_at", now_iso, db_path=db_override)
         elif category == "ambiguous_invalid_grant":
             database.set_setting("youtube_auth_invalid_grant_at", now_iso, db_path=db_override)
-    except Exception:
-        pass
+    except Exception as _dbg_exc:
+        logging.getLogger("ShortsUploader").debug("youtube_auth.py:%d ignored %s", 1346, type(_dbg_exc).__name__)
     with _CHANNEL_REFRESH_LOCK:
         global _CHANNEL_REFRESH_STATE
         _CHANNEL_REFRESH_STATE = "authorization_required"
@@ -1352,8 +1363,8 @@ def _read_token_scopes_safe(token_file: Path) -> List[str]:
         scope_str = raw.get("scope")
         if isinstance(scope_str, str) and scope_str.strip():
             return sorted({s.strip() for s in scope_str.split() if s.strip()})
-    except Exception:
-        pass
+    except Exception as _dbg_exc:
+        logging.getLogger("ShortsUploader").debug("youtube_auth.py:%d ignored %s", 1365, type(_dbg_exc).__name__)
     return []
 
 
@@ -1406,8 +1417,8 @@ def get_oauth_status(verify_refresh: bool = False) -> Dict[str, Any]:
                 c = Credentials.from_authorized_user_info(info, scopes=None)
                 if c.scopes:
                     granted = sorted({str(s).strip() for s in c.scopes if str(s).strip()})
-        except Exception:
-            pass
+        except Exception as _dbg_exc:
+            logging.getLogger("ShortsUploader").debug("youtube_auth.py:%d ignored %s", 1419, type(_dbg_exc).__name__)
 
     if verify_refresh and active_token_file.is_file() and status.get("configured") and not _is_strict_dry_run_isolation():
         try:
@@ -1611,8 +1622,8 @@ def invalidate_channel_cache() -> None:
         cache_file = get_channel_cache_file()
         if cache_file.exists():
             cache_file.unlink()
-    except Exception:
-        pass
+    except Exception as _dbg_exc:
+        logging.getLogger("ShortsUploader").debug("youtube_auth.py:%d ignored %s", 1624, type(_dbg_exc).__name__)
 
 
 def _background_channel_refresh_worker(my_gen: int) -> None:

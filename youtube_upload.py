@@ -11,6 +11,7 @@ When status.publishAt is set:
 - Verifies the actual scheduled publication timestamp returned by YouTube before marking the clip as scheduled.
 """
 
+import logging
 import argparse
 import json
 import os
@@ -168,6 +169,7 @@ def perform_resumable_upload(
     cancel_checker: Optional[Callable[[], bool]] = None,
     cancel_event: Optional[Any] = None,
     made_for_kids: Optional[bool] = None,
+    has_paid_product_placement: Optional[bool] = None,
 ) -> Dict[str, Any]:
     """
     Uploads a video to YouTube using resumable upload with progress reporting,
@@ -211,6 +213,9 @@ def perform_resumable_upload(
         "status": {
             "privacyStatus": actual_privacy,
         },
+        "paidProductPlacementDetails": {
+            "hasPaidProductPlacement": bool(has_paid_product_placement) if has_paid_product_placement is not None else False,
+        },
     }
     if made_for_kids is not None:
         body["status"]["selfDeclaredMadeForKids"] = bool(made_for_kids)
@@ -226,7 +231,7 @@ def perform_resumable_upload(
     )
 
     request = youtube.videos().insert(
-        part="snippet,status",
+        part="snippet,status,paidProductPlacementDetails",
         body=body,
         media_body=media,
     )
@@ -250,8 +255,8 @@ def perform_resumable_upload(
             return
         try:
             progress_callback(int(confirmed), int(total), phase)
-        except Exception:
-            pass
+        except Exception as _dbg_exc:
+            logging.getLogger("ShortsUploader").debug("youtube_upload.py:%d ignored %s", 257, type(_dbg_exc).__name__)
 
     _emit_progress(0, file_total_bytes, "transferring")
 
@@ -405,8 +410,8 @@ def check_channel_upload_reconciliation(
                     remote_pub_at = v_items[0].get("status", {}).get("publishAt")
                     if remote_pub_at and remote_pub_at == publish_at:
                         has_publish_match = True
-            except Exception:
-                pass
+            except Exception as _dbg_exc:
+                logging.getLogger("ShortsUploader").debug("youtube_upload.py:%d ignored %s", 412, type(_dbg_exc).__name__)
 
         # Per Stage 3 requirement: Title+description or title+publishAt alone is NOT
         # definitive proof of identical video content. Must be preserved as UNCERTAIN.
@@ -912,8 +917,8 @@ def reconcile_videos_with_youtube(
                     source_type=usage_src,
                     db_path=db_path,
                 )
-            except Exception:
-                pass
+            except Exception as _dbg_exc:
+                logging.getLogger("ShortsUploader").debug("youtube_upload.py:%d ignored %s", 919, type(_dbg_exc).__name__)
             for item in resp.get("items") or []:
                 if item.get("id"):
                     remote_map[item["id"]] = item
@@ -928,8 +933,8 @@ def reconcile_videos_with_youtube(
                 source_type=usage_src,
                 db_path=db_path,
             )
-        except Exception:
-            pass
+        except Exception as _dbg_exc:
+            logging.getLogger("ShortsUploader").debug("youtube_upload.py:%d ignored %s", 935, type(_dbg_exc).__name__)
         err = _classify_youtube_api_error(exc)
         err["checked"] = 0
         err["sync_duration_ms"] = round((time.monotonic() - t0) * 1000.0, 2)

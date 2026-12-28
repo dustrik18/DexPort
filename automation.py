@@ -17,6 +17,7 @@ Features:
 - Lightweight, low CPU/RAM footprint with cloud Gemini inference only.
 """
 
+import logging
 import argparse
 import json
 import msvcrt
@@ -102,12 +103,12 @@ class SingleInstanceLock:
             try:
                 msvcrt.locking(self.file_handle.fileno(), msvcrt.LK_UNLCK, 1)
                 self.file_handle.close()
-            except Exception:
-                pass
+            except Exception as _dbg_exc:
+                logging.getLogger("ShortsUploader").debug("automation.py:%d ignored %s", 105, type(_dbg_exc).__name__)
             try:
                 self.lock_path.unlink(missing_ok=True)
-            except Exception:
-                pass
+            except Exception as _dbg_exc:
+                logging.getLogger("ShortsUploader").debug("automation.py:%d ignored %s", 109, type(_dbg_exc).__name__)
 
 
 def is_file_download_complete(file_path: Path, wait_seconds: float = 3.0) -> bool:
@@ -548,7 +549,7 @@ def print_status_overview():
     today_str = now_ist.strftime("%Y-%m-%d")
 
     print("\n" + "=" * 70)
-    print("  ShortsUploader Automation Status Overview")
+    print("  DexPort Automation Status Overview")
     print(f"  Current Time (IST): {now_ist.strftime('%Y-%m-%d %H:%M:%S IST')}")
     print("=" * 70)
 
@@ -589,7 +590,7 @@ def main() -> int:
         return 1
 
     parser = argparse.ArgumentParser(
-        description="ShortsUploader Automation Engine - Folder Monitoring, Scheduling & Queue Management"
+        description="DexPort Automation Engine - Folder Monitoring, Scheduling & Queue Management"
     )
     parser.add_argument(
         "--live",
@@ -665,13 +666,13 @@ def main() -> int:
     # 1. Enforce Single-Instance Lock
     lock = SingleInstanceLock()
     if not lock.acquire():
-        logger.error("Another ShortsUploader automation instance is already running! Exiting to prevent duplicate actions.")
+        logger.error("Another DexPort automation instance is already running! Exiting to prevent duplicate actions.")
         return 1
 
     is_dry_run = not args.live
 
     logger.info("=" * 65)
-    logger.info("  ShortsUploader Automation Engine Starting")
+    logger.info("  DexPort Automation Engine Starting")
     logger.info("=" * 65)
     logger.info(f"  Mode:            {'DRY-RUN (Simulation)' if is_dry_run else 'LIVE UPLOAD'}")
     logger.info(f"  Approval Mode:   {'FULLY AUTOMATIC' if args.auto else 'MANUAL APPROVAL REQUIRED (Default)'}")

@@ -60,7 +60,7 @@ def get_pids_on_port(port: int = 5000) -> List[int]:
     pids = []
     if sys.platform == "win32":
         try:
-            output = subprocess.check_output("netstat -ano", text=True, shell=True)
+            output = subprocess.check_output(["netstat", "-ano"], text=True, shell=False)
             for line in output.splitlines():
                 if f":{port}" in line and "LISTENING" in line:
                     parts = line.strip().split()

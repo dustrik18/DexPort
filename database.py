@@ -14,6 +14,7 @@ caches Gemini-generated metadata, and tracks distinct lifecycle states:
 - paused:         API quota or authorization paused
 """
 
+import logging
 import hashlib
 import json
 import os
@@ -220,16 +221,16 @@ def scoped_db_connection(db_path: Optional[Path] = None):
         if entry[1] is not None:
             try:
                 entry[1].rollback()
-            except Exception:
-                pass
+            except Exception as _dbg_exc:
+                logging.getLogger("ShortsUploader").debug("database.py:%d ignored %s", 223, type(_dbg_exc).__name__)
         raise
     finally:
         stack.pop()
         if entry[1] is not None:
             try:
                 entry[1].close()
-            except Exception:
-                pass
+            except Exception as _dbg_exc:
+                logging.getLogger("ShortsUploader").debug("database.py:%d ignored %s", 231, type(_dbg_exc).__name__)
 
 
 def get_connection(db_path: Optional[Path] = None, timeout: float = 30.0, readonly: bool = False) -> sqlite3.Connection:
@@ -980,8 +981,8 @@ def get_cached_metadata(
         if row:
             try:
                 return json.loads(row[0])
-            except Exception:
-                pass
+            except Exception as _dbg_exc:
+                logging.getLogger("ShortsUploader").debug("database.py:%d ignored %s", 983, type(_dbg_exc).__name__)
         return None
     finally:
         conn.close()
@@ -2468,8 +2469,8 @@ def append_schedule_audit_log(
                 db_path=db_path,
                 _force_async=True,
             )
-        except Exception:
-            pass
+        except Exception as _dbg_exc:
+            logging.getLogger("ShortsUploader").debug("database.py:%d ignored %s", 2471, type(_dbg_exc).__name__)
         return
 
     local_conn = get_connection(db_path)
@@ -2490,8 +2491,8 @@ def append_schedule_audit_log(
             details={"item_kind": item_kind, "item_id": str(item_id), "action": action, "old_slot_utc": old_slot_utc, "new_slot_utc": new_slot_utc},
             db_path=db_path,
         )
-    except Exception:
-        pass
+    except Exception as _dbg_exc:
+        logging.getLogger("ShortsUploader").debug("database.py:%d ignored %s", 2493, type(_dbg_exc).__name__)
 
 
 def list_schedule_audit_log(limit: int = 50, db_path: Optional[Path] = None) -> List[Dict[str, Any]]:
